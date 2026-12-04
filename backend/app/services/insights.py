@@ -395,6 +395,26 @@ def spend_by_fund(db: Session, month: date) -> dict[str, Decimal]:
     return {name: -Decimal(total) for name, total in rows if total}
 
 
+def spending_comparison(db: Session, month: date) -> list[dict]:
+    """Per-fund spend in `month` beside the month before, biggest first.
+
+    Funds with nothing spent in either month are left out; refunds that net a
+    fund below zero show as zero so a bar chart never draws backwards.
+    """
+    now = spend_by_fund(db, month)
+    before = spend_by_fund(db, previous_month(month))
+    rows = [
+        {
+            "fund": name,
+            "this_month": max(now.get(name, Decimal("0")), Decimal("0")),
+            "last_month": max(before.get(name, Decimal("0")), Decimal("0")),
+        }
+        for name in set(now) | set(before)
+    ]
+    rows = [r for r in rows if r["this_month"] or r["last_month"]]
+    return sorted(rows, key=lambda r: (-r["this_month"], -r["last_month"], r["fund"]))
+
+
 def top_merchants(db: Session, first: date, nxt: date, limit: int = 10) -> list[dict]:
     """Biggest merchants by spend between two dates, across every fund."""
     rows = db.execute(

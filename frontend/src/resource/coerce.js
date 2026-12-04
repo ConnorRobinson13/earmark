@@ -18,7 +18,7 @@
 const TEXT_FIELDS = new Set([
   // user-typed
   'name', 'goal_name', 'fund_name', 'to_account_name', 'account_name',
-  'merchant', 'notes', 'category', 'categories', 'institution_name',
+  'merchant', 'notes', 'category', 'categories', 'institution_name', 'fund',
   // a cash-flow event's label is a fund's name (or "Paycheck"), so it is
   // user-typed too — listed ahead of that view migrating, because a fund
   // called "529" would otherwise become a number in the timeline.

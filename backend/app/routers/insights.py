@@ -38,6 +38,7 @@ def get_insights(
         "pace": [asdict(w) for w in insights.pace_warnings(db, m)],
         "subscriptions": [asdict(s) for s in insights.subscriptions(db)],
         "goals": [asdict(g) for g in insights.goal_pacing(db, m)],
+        "spending": insights.spending_comparison(db, m),
     }
 
 

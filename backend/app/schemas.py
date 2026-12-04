@@ -313,12 +313,19 @@ class GoalPaceOut(BaseModel):
     on_track: bool | None = None
 
 
+class FundSpendOut(BaseModel):
+    fund: str
+    this_month: Decimal
+    last_month: Decimal
+
+
 class InsightsOut(BaseModel):
     month: date
     ai_enabled: bool  # whether the recap and questions can be used
     pace: list[PaceWarningOut]
     subscriptions: list[SubscriptionOut]
     goals: list[GoalPaceOut]
+    spending: list[FundSpendOut]  # per fund, this month beside last
 
 
 class RecapOut(BaseModel):

@@ -42,6 +42,11 @@ const INSIGHTS = {
       target_date: '2027-05-31', required_monthly: '750.00', on_track: false,
     },
   ],
+  spending: [
+    { fund: 'Rent', this_month: '1500.00', last_month: '1500.00' },
+    { fund: 'Fuel', this_month: '180.00', last_month: '120.00' },
+    { fund: '529', this_month: '0', last_month: '50.00' },
+  ],
 }
 
 function routes(overrides = {}) {
@@ -63,13 +68,26 @@ describe('Insights', () => {
     expect(screen.getByText(/mostly Taco Stand/)).toBeTruthy()
     expect(screen.getByText(/heading for \$516\.67/)).toBeTruthy()
 
-    expect(screen.getByText(/at \$1,000\.00\/mo → May 2028/)).toBeTruthy()
+    expect(screen.getByText(/At \$1,000\.00\/mo → May 2028/)).toBeTruthy()
     expect(screen.getByText('behind')).toBeTruthy()
     expect(screen.getByText(/\$250\.00\/mo more finishes by May 31, 2027/)).toBeTruthy()
 
     expect(screen.getByText('price up')).toBeTruthy()
     expect(screen.getByText('new')).toBeTruthy()
     expect(screen.getByText(/2 recurring · \$38\.00\/mo/)).toBeTruthy()
+  })
+
+  it('charts spending by fund against last month', async () => {
+    renderApp(routes(), { route: '/insights' })
+
+    expect(await screen.findByText('Where the money went')).toBeTruthy()
+    expect(screen.getByText('Fuel')).toBeTruthy()
+    // A fund named like a number stays a name.
+    expect(screen.getByText('529')).toBeTruthy()
+    expect(screen.getByText('+$60')).toBeTruthy()
+    // Headline total sums the chart.
+    expect(screen.getByText('$1,680.00')).toBeTruthy()
+    expect(screen.getByText(/▲ 1% vs/)).toBeTruthy()
   })
 
   it('writes a recap on request, not on page load', async () => {

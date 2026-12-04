@@ -255,9 +255,21 @@ def test_get_insights_shape(client):
     r = client.get("/insights?month=2026-03")
     assert r.status_code == 200
     body = r.json()
-    assert set(body) == {"month", "ai_enabled", "pace", "subscriptions", "goals"}
+    assert set(body) == {
+        "month",
+        "ai_enabled",
+        "pace",
+        "subscriptions",
+        "goals",
+        "spending",
+    }
     # Not the current month, so there is no pace to report.
     assert body["pace"] == []
+    # March spend beside February's, biggest first.
+    spending = {r["fund"]: r for r in body["spending"]}
+    assert [r["fund"] for r in body["spending"]] == ["Rent", "Groceries", "Dining"]
+    assert Decimal(spending["Groceries"]["this_month"]) == Decimal("250")
+    assert Decimal(spending["Groceries"]["last_month"]) == Decimal("100")
 
 
 def test_ai_endpoints_are_gated_off_without_a_key(client, monkeypatch):
