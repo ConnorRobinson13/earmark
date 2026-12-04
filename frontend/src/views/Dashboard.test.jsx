@@ -50,7 +50,7 @@ function routes(overrides = {}) {
     [keys.inbox()]: INBOX,
     [keys.accounts()]: ACCOUNTS,
     [keys.pendingSettlements(MONTH)]: PENDING,
-    [keys.dashboardTrends(6)]: { months: [], categories: [] },
+    [keys.insights(MONTH)]: { month: MONTH, ai_enabled: false, pace: [], subscriptions: [], goals: [] },
     ...overrides,
   }
 }

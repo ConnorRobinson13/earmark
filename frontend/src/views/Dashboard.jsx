@@ -12,6 +12,7 @@ import { isGoal, isOperational } from '../funds'
 import { Icon } from '../components/Icons'
 import Modal from '../components/Modal'
 import ToMovePanel from '../components/ToMovePanel'
+import { PaceSection } from './Insights'
 
 export default function Dashboard() {
   const { month } = useOutletContext()
@@ -94,6 +95,8 @@ export default function Dashboard() {
       </div>
 
       <ToMovePanel month={month} accounts={accounts} />
+
+      <PaceWarnings month={month} />
 
       {/* ─── SECONDARY METRICS ───
           The column count is a class rather than an inline style because an
@@ -186,6 +189,17 @@ export default function Dashboard() {
       )}
     </div>
   )
+}
+
+/**
+ * Funds that are over, or on pace to go over, this month. Shown only when
+ * there is something to say, and quietly absent if the read fails — the
+ * Insights page is where a failure gets reported.
+ */
+function PaceWarnings({ month }) {
+  const { data } = useResource(keys.insights(month))
+  if (!data) return null
+  return <PaceSection month={month} pace={data.pace} compact />
 }
 
 function FundRow({ fund, month, readOnly, onClick }) {

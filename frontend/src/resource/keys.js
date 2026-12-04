@@ -14,6 +14,9 @@
 export const keys = {
   dashboard: (month) => `/dashboard${month ? `?month=${month}` : ''}`,
   dashboardTrends: (months = 6) => `/dashboard/trends?months=${months}`,
+  // Overspend pace, subscriptions and goal pacing — read off the ledger, so
+  // every ledger write reaches it (see writes.js).
+  insights: (month) => `/insights${month ? `?month=${month}` : ''}`,
   accounts: () => '/accounts',
   inbox: () => '/inbox',
   funds: () => '/funds?include_archived=false',

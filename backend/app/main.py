@@ -17,6 +17,7 @@ from .routers import (
     dashboard,
     funds,
     inbox,
+    insights,
     monthly_meta,
     networth,
     paydays,
@@ -94,6 +95,7 @@ app.include_router(funds.router)
 app.include_router(transactions.router)
 app.include_router(accounts.router)
 app.include_router(dashboard.router)
+app.include_router(insights.router)
 app.include_router(suggest.router)
 app.include_router(inbox.router)
 app.include_router(plaid.router)

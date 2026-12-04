@@ -22,6 +22,11 @@ export const api = {
   dashboard: (month) => req(`/dashboard${month ? `?month=${month}` : ''}`),
   dashboardTrends: (months = 6) => req(`/dashboard/trends?months=${months}`),
 
+  insights: {
+    recap: (month) => req(`/insights/recap${month ? `?month=${month}` : ''}`, { method: 'POST' }),
+    ask: (question) => req('/insights/ask', { method: 'POST', body: JSON.stringify({ question }) }),
+  },
+
   funds: {
     list: (includeArchived = false) => req(`/funds?include_archived=${includeArchived}`),
     get: (id) => req(`/funds/${id}`),
