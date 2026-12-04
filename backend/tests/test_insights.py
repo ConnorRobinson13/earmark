@@ -304,3 +304,19 @@ def test_a_provider_failure_is_a_502(client, monkeypatch):
     monkeypatch.setattr(openrouter.httpx, "post", down)
     monkeypatch.setattr(openrouter.settings, "openrouter_api_key", "test-key")
     assert client.post("/insights/ask", json={"question": "hi"}).status_code == 502
+
+
+def test_question_context_lists_spend_largest_first(client):
+    from app.services import insights_ai
+
+    _pace_seed()
+    with _session() as s:
+        ctx = insights_ai.question_context(s, today=MID_MARCH)
+
+    march = ctx["spend_by_fund_by_month"]["2026-03"]
+    assert [f["fund"] for f in march["funds_largest_first"]] == [
+        "Rent",
+        "Groceries",
+        "Dining",
+    ]
+    assert march["total"] == "1880.00"
