@@ -7,7 +7,7 @@ import ErrorCard from '../components/ErrorCard'
 import GoalSummary, { goalProgress } from '../components/GoalSummary'
 import InlineAssigned from '../components/InlineAssigned'
 import { thisMonth, shiftMonth } from '../components/MonthSelector'
-import { compactMoney, monthLabel, monthShort } from '../format'
+import { monthLabel } from '../format'
 import { isGoal, isOperational } from '../funds'
 import { Icon } from '../components/Icons'
 import Modal from '../components/Modal'
@@ -159,9 +159,6 @@ export default function Dashboard() {
         )
       })}
 
-      {/* ─── SPENDING TRENDS ─── */}
-      <SpendingTrends />
-
       {/* ─── GOALS ─── */}
       {goals.length > 0 && (
         <>
@@ -188,64 +185,6 @@ export default function Dashboard() {
         />
       )}
     </div>
-  )
-}
-
-const TREND_COLORS = ['#6c8cff', '#39c0a0', '#f0a35e', '#e06c9f', '#9b8cff', '#c0c84a', '#888']
-
-function SpendingTrends() {
-  // Decorative: if the read fails there is simply no trend section.
-  const { data } = useResource(keys.dashboardTrends(6))
-  if (!data || !data.months.length) return null
-
-  const categories = data.categories
-  const colorOf = (c) => TREND_COLORS[categories.indexOf(c) % TREND_COLORS.length]
-  // Only positive net spend stacks; max month total sets the scale.
-  const monthTotal = (m) => categories.reduce((s, c) => s + Math.max(0, m.categories[c] ?? 0), 0)
-  const max = Math.max(...data.months.map(monthTotal), 1)
-
-  return (
-    <>
-      <div className="sec-head">
-        <h2>Spending trends</h2>
-        <span className="sub">net spend by category · last {data.months.length} months</span>
-      </div>
-      <div className="card">
-        <div className="trend-bars">
-          {data.months.map(m => {
-            const total = monthTotal(m)
-            return (
-              <div key={m.month} className="trend-col">
-                <div className="trend-stack" title={`${fmt(total)} total`}>
-                  {categories.map(c => {
-                    const v = Math.max(0, m.categories[c] ?? 0)
-                    if (v === 0) return null
-                    return (
-                      <div key={c} className="trend-seg"
-                        style={{ height: `${(v / max) * 100}%`, background: colorOf(c) }}
-                        title={`${c}: ${fmt(v)}`} />
-                    )
-                  })}
-                </div>
-                {/* Both figures ride in the markup and the stylesheet picks
-                    one: the exact amount where there is room for it, the
-                    rounded one on a phone. */}
-                <div className="trend-total full">{total > 0 ? fmt(total) : '—'}</div>
-                <div className="trend-total compact" aria-hidden="true">{total > 0 ? compactMoney(total) : '—'}</div>
-                <div className="trend-label">{monthShort(m.month)}</div>
-              </div>
-            )
-          })}
-        </div>
-        <div className="trend-legend">
-          {categories.map(c => (
-            <span key={c} className="trend-key">
-              <span className="trend-dot" style={{ background: colorOf(c) }} />{c}
-            </span>
-          ))}
-        </div>
-      </div>
-    </>
   )
 }
 
