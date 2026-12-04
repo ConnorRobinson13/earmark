@@ -57,12 +57,12 @@ class FakeOpenRouter:
 def openrouter(monkeypatch) -> FakeOpenRouter:
     """Mock the HTTP client and hand the feature a key, so the provider is never
     actually reached. Tests that exercise the no-key path override the key."""
-    from app.services import autosort
+    from app.services import openrouter
 
     fake = FakeOpenRouter()
-    monkeypatch.setattr(autosort.httpx, "post", fake)
-    monkeypatch.setattr(autosort.settings, "openrouter_api_key", "test-key")
-    monkeypatch.setattr(autosort.settings, "openrouter_model", "typesafe/jev-router")
+    monkeypatch.setattr(openrouter.httpx, "post", fake)
+    monkeypatch.setattr(openrouter.settings, "openrouter_api_key", "test-key")
+    monkeypatch.setattr(openrouter.settings, "openrouter_model", "typesafe/jev-router")
     return fake
 
 
@@ -164,9 +164,9 @@ def _ledger_size() -> int:
 
 
 def test_status_reports_disabled_without_a_key(client, monkeypatch):
-    from app.services import autosort
+    from app.services import openrouter
 
-    monkeypatch.setattr(autosort.settings, "openrouter_api_key", "")
+    monkeypatch.setattr(openrouter.settings, "openrouter_api_key", "")
     body = client.get("/autosort/status").json()
     assert body["enabled"] is False
     assert body["model"] == "typesafe/jev-router"
@@ -174,11 +174,11 @@ def test_status_reports_disabled_without_a_key(client, monkeypatch):
 
 def test_suggestions_is_gated_off_without_a_key(client, monkeypatch):
     """No key: a clean 503 and — the point — no outbound request is attempted."""
-    from app.services import autosort
+    from app.services import openrouter
 
     fake = FakeOpenRouter()
-    monkeypatch.setattr(autosort.httpx, "post", fake)
-    monkeypatch.setattr(autosort.settings, "openrouter_api_key", "")
+    monkeypatch.setattr(openrouter.httpx, "post", fake)
+    monkeypatch.setattr(openrouter.settings, "openrouter_api_key", "")
     _seed()
 
     resp = client.post("/autosort/suggestions")
@@ -187,9 +187,9 @@ def test_suggestions_is_gated_off_without_a_key(client, monkeypatch):
 
 
 def test_confirm_is_gated_off_without_a_key(client, monkeypatch):
-    from app.services import autosort
+    from app.services import openrouter
 
-    monkeypatch.setattr(autosort.settings, "openrouter_api_key", "")
+    monkeypatch.setattr(openrouter.settings, "openrouter_api_key", "")
     ids = _seed()
 
     resp = client.post(

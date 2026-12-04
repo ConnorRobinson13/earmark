@@ -266,3 +266,69 @@ class AutosortConfirmRequest(BaseModel):
 
 class AutosortConfirmResponse(BaseModel):
     updated: list[TransactionOut]
+
+
+# ---------- Insights ----------
+
+
+class MerchantSpend(BaseModel):
+    merchant: str
+    spent: Decimal
+    count: int
+
+
+class PaceWarningOut(BaseModel):
+    fund_id: int
+    fund_name: str
+    status: str  # "over" | "at_risk"
+    spent: Decimal
+    available: Decimal
+    projected: Decimal | None = None
+    top_merchants: list[MerchantSpend] = []
+
+
+class SubscriptionOut(BaseModel):
+    merchant: str
+    monthly: Decimal
+    annual: Decimal
+    last_charged: date
+    first_seen: date
+    charges: int
+    is_new: bool
+    previous_amount: Decimal | None = None  # set only when the price went up
+
+
+class GoalPaceOut(BaseModel):
+    fund_id: int
+    name: str
+    goal_type: str
+    target: Decimal
+    balance: Decimal
+    remaining: Decimal
+    avg_monthly: Decimal
+    months_to_go: int | None = None
+    projected_month: date | None = None
+    target_date: date | None = None
+    required_monthly: Decimal | None = None
+    on_track: bool | None = None
+
+
+class InsightsOut(BaseModel):
+    month: date
+    ai_enabled: bool  # whether the recap and questions can be used
+    pace: list[PaceWarningOut]
+    subscriptions: list[SubscriptionOut]
+    goals: list[GoalPaceOut]
+
+
+class RecapOut(BaseModel):
+    month: date
+    text: str
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
+
+class AskOut(BaseModel):
+    answer: str

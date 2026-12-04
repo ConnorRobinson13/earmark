@@ -24,16 +24,13 @@ import logging
 from dataclasses import dataclass
 from decimal import Decimal
 
-import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..config import settings
 from ..models import Fund, InboxStatus, PlaidInbox
+from . import openrouter
 
 log = logging.getLogger(__name__)
-
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 # Bounds on how much we hand the model in one pass. A suggestion request is one
 # HTTP call listing this many of the oldest pending purchases; the rest wait for
@@ -71,7 +68,7 @@ class Suggestion:
 def autosort_available() -> bool:
     """True when the feature is configured. The single gate every entry point
     checks, so "no key" means off everywhere rather than off in some places."""
-    return bool((settings.openrouter_api_key or "").strip())
+    return openrouter.available()
 
 
 def _valid_funds(db: Session) -> dict[int, str]:
@@ -114,27 +111,14 @@ def _build_prompt(items: list[PlaidInbox], funds: dict[int, str]) -> str:
 def _chat(prompt: str) -> str:
     """One OpenRouter chat completion. Returns the message text.
 
-    The key is sent as a bearer token and nowhere else; it is never logged or
-    returned. Callers must have checked `autosort_available` first — this does
-    too, so there is no way to reach the network without a key.
+    Callers must have checked `autosort_available` first — this does too, so
+    there is no way to reach the network without a key.
     """
     if not autosort_available():
         raise AutosortDisabled("OPENROUTER_API_KEY is not set")
-    resp = httpx.post(
-        OPENROUTER_URL,
-        headers={
-            "Authorization": f"Bearer {settings.openrouter_api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": settings.openrouter_model,
-            "messages": [{"role": "user", "content": prompt}],
-        },
-        timeout=OPENROUTER_TIMEOUT,
+    return openrouter.complete(
+        [{"role": "user", "content": prompt}], timeout=OPENROUTER_TIMEOUT
     )
-    resp.raise_for_status()
-    body = resp.json()
-    return (body["choices"][0]["message"]["content"] or "").strip()
 
 
 def _parse_pairs(text_out: str) -> list[tuple[int, int | None]]:

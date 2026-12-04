@@ -7,6 +7,7 @@ import Goals from './views/Goals'
 import FundDetail from './views/FundDetail'
 import Settings from './views/Settings'
 import NetWorth from './views/NetWorth'
+import Insights from './views/Insights'
 import { thisMonth, shiftMonth } from './components/MonthSelector'
 import { monthLabel } from './format'
 import { Icon } from './components/Icons'
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/goals" element={<Goals />} />
         <Route path="/networth" element={<NetWorth />} />
+        <Route path="/insights" element={<Insights />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
@@ -67,6 +69,7 @@ function NavDock() {
     { to: '/',         label: 'Dashboard', icon: 'home'  },
     { to: '/inbox',    label: 'Inbox',     icon: 'inbox', badge: inboxCount || null },
     { to: '/goals',    label: 'Goals',     icon: 'flag'  },
+    { to: '/insights', label: 'Insights',  icon: 'bulb'  },
     { to: '/networth', label: 'Net worth', icon: 'spark' },
   ]
   return (

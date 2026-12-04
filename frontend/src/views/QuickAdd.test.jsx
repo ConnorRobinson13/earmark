@@ -55,7 +55,8 @@ describe('QuickAdd', () => {
       [keys.accounts()]: [],
       [keys.pendingSettlements(previous)]: [],
       [keys.pendingSettlements(MONTH)]: [],
-      [keys.dashboardTrends(6)]: { months: [], categories: [] },
+      [keys.insights(previous)]: { month: previous, ai_enabled: false, pace: [], subscriptions: [], goals: [] },
+      [keys.insights(MONTH)]: { month: MONTH, ai_enabled: false, pace: [], subscriptions: [], goals: [] },
     }), { route: '/' })
 
     fireEvent.click(await screen.findByLabelText('Previous month'))

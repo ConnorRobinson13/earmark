@@ -17,8 +17,9 @@ import { useResourceStore } from './context'
 
 // The fund ledger. Assignments, transactions, and funds coming and going all
 // land in the same rows, and the dashboard's totals, every fund's balance, a
-// fund's history and the pending-settlement figures are all derived from them.
-const LEDGER = ['/dashboard', '/funds', '/transactions', '/settlements']
+// fund's history, the pending-settlement figures and the insights page are all
+// derived from them.
+const LEDGER = ['/dashboard', '/funds', '/transactions', '/settlements', '/insights']
 
 // A write that moves a real account balance. Editing an account balance
 // re-syncs the goals backed by it, and settling moves money between two

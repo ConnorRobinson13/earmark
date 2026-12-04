@@ -1836,3 +1836,27 @@ textarea { height: auto; padding: 10px 12px; }
 .fd-back-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .fd-back-row .crumbs { margin: 0; }
 .fd-back.btn { gap: 6px; }
+
+/* ─── Insights ─── */
+.insight-list { padding: 0; }
+.insight-row { padding: 12px 16px; border-top: 1px solid var(--surface-3); }
+.insight-row:first-child { border-top: none; }
+.insight-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.insight-main .name { font-weight: 600; color: var(--text); }
+.insight-main .spacer { flex: 1; }
+.insight-detail { margin-top: 4px; color: var(--text-2); }
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  border: 1px solid currentColor;
+}
+.tag.good { color: var(--good); }
+.tag.warn { color: var(--warn); }
+.tag.bad  { color: var(--bad); }
+.ask-box { display: grid; gap: 10px; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; min-width: 0; }
+.ask-answer p, .recap-text { margin: 4px 0 0; line-height: 1.55; white-space: pre-wrap; }
