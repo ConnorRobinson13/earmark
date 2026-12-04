@@ -52,6 +52,7 @@ def _money(d: Decimal | None) -> str | None:
 def _subs_facts(subs: list[insights.Subscription]) -> dict:
     return {
         "total_monthly": _money(sum((s.monthly for s in subs), Decimal("0"))),
+        "total_annual": _money(sum((s.annual for s in subs), Decimal("0"))),
         "items": [
             {
                 "merchant": s.merchant,
@@ -174,11 +175,20 @@ def question_context(db: Session, today: date | None = None) -> dict:
     month = current_month(today)
     funds = enrich_funds(db, active_funds_in_month(db, month), month=month)
 
+    # Biggest first, with the month's total worked out here. Handed an
+    # unordered map, the model picked the wrong "most spent" fund; sorting and
+    # summing on our side leaves it less arithmetic to get wrong.
     history = {}
     m = month
     for _ in range(HISTORY_MONTHS):
+        by_fund = sorted(
+            insights.spend_by_fund(db, m).items(), key=lambda kv: (-kv[1], kv[0])
+        )
         history[m.isoformat()[:7]] = {
-            k: _money(v) for k, v in insights.spend_by_fund(db, m).items()
+            "total": _money(sum((v for _, v in by_fund), Decimal("0"))),
+            "funds_largest_first": [
+                {"fund": k, "spent": _money(v)} for k, v in by_fund
+            ],
         }
         m = previous_month(m)
 
