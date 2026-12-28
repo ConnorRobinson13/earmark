@@ -226,6 +226,11 @@ class SuggestResponse(BaseModel):
     source: str  # "vector" | "none"
 
 
+class FundPicksResponse(BaseModel):
+    fund_ids: list[int]  # best first; may be empty
+    source: str  # where the first pick came from: "vector" | "history" | "usage"
+
+
 # ---------- AI auto-sort ----------
 
 
