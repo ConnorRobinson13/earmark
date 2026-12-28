@@ -51,4 +51,7 @@ export const keys = {
   // show the action disabled when the feature is off without POSTing to an
   // endpoint that would 503.
   autosortStatus: () => '/autosort/status',
+  // The fund picker's ranked short list for a merchant. Read off past
+  // transactions, so ledger writes reach it (see writes.js).
+  fundPicks: (merchant = '') => `/suggest/funds?merchant=${encodeURIComponent(merchant.trim())}`,
 }

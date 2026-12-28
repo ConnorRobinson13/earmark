@@ -5,6 +5,7 @@ import { keys, useInvalidate, useResource, writes } from '../resource'
 import ErrorCard from '../components/ErrorCard'
 import { dateInMonth } from '../components/MonthSelector'
 import Modal from '../components/Modal'
+import FundPicker from '../components/FundPicker'
 
 export default function QuickAdd() {
   const { month } = useOutletContext()
@@ -26,6 +27,9 @@ export default function QuickAdd() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [suggestSrc, setSuggestSrc] = useState('')
+  // The merchant the fund short list is ranked for — trails typing so each
+  // keystroke isn't its own request.
+  const [pickMerchant, setPickMerchant] = useState('')
   const nav = useNavigate()
   const amountRef = useRef(null)
   const suggestTimer = useRef(null)
@@ -50,6 +54,11 @@ export default function QuickAdd() {
       } catch { /* the suggestion is a convenience; a failed lookup leaves the fund blank */ }
     }, 400)
     return () => clearTimeout(suggestTimer.current)
+  }, [merchant])
+
+  useEffect(() => {
+    const t = setTimeout(() => setPickMerchant(merchant), 400)
+    return () => clearTimeout(t)
   }, [merchant])
 
   async function submit(e) {
@@ -102,18 +111,12 @@ export default function QuickAdd() {
 
       <div className="field">
         <label>Fund</label>
-        <div className="fund-picker compact">
-          {funds.map(f => (
-            <button
-              key={f.id}
-              type="button"
-              className={`fund-pill ${String(f.id) === fundId ? 'selected' : ''}`}
-              onClick={() => { setFundId(String(f.id)); setSuggestSrc('') }}
-            >
-              {f.name}
-            </button>
-          ))}
-        </div>
+        <FundPicker
+          funds={funds}
+          value={fundId}
+          onChange={id => { setFundId(id); setSuggestSrc('') }}
+          merchant={pickMerchant}
+        />
         {suggestSrc && (
           <div className="small muted">Auto-picked via {suggestSrc}</div>
         )}

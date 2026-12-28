@@ -4,6 +4,7 @@ import { keys, useInvalidate, useResource, writes } from '../resource'
 import ErrorCard from '../components/ErrorCard'
 import AutosortPanel from '../components/AutosortPanel'
 import { Icon } from '../components/Icons'
+import FundPicker from '../components/FundPicker'
 
 export default function Inbox() {
   const inboxRes = useResource(keys.inbox())
@@ -156,18 +157,14 @@ export default function Inbox() {
             <div className="eyebrow" style={{ marginBottom: 8 }}>
               {isIncome ? 'Credit which fund?' : 'Assign to fund'}
             </div>
-            <div className="fund-picker">
-              {funds.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`fund-pill ${String(f.id) === chosenId ? 'selected' : ''}`}
-                  onClick={() => setOverride(String(f.id))}
-                >
-                  {f.name}
-                </button>
-              ))}
-            </div>
+            <FundPicker
+              key={item.id}
+              funds={funds}
+              value={chosenId}
+              onChange={setOverride}
+              merchant={item.merchant}
+              suggestedId={item.suggested_fund_id}
+            />
           </>
         )}
 

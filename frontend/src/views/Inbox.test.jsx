@@ -31,6 +31,8 @@ function routes(overrides = {}) {
     [keys.inbox()]: ITEMS,
     [keys.funds()]: FUNDS,
     [keys.autosortStatus()]: { enabled: true, model: 'test/model' },
+    [keys.fundPicks('Trader Joes')]: { fund_ids: [1], source: 'history' },
+    [keys.fundPicks('Shell')]: { fund_ids: [], source: 'usage' },
     ...overrides,
   }
 }
@@ -43,13 +45,32 @@ function badge() {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Inbox', () => {
+  it('approves a fund picked from "More funds", which stays shown as a big button', async () => {
+    vi.spyOn(api.inbox, 'approve').mockResolvedValue({})
+    renderApp(routes(), { route: '/inbox' })
+
+    await screen.findByText('Trader Joes')
+    fireEvent.click(screen.getByRole('button', { name: 'More funds (1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Eating out' }))
+
+    // Picking collapses the list; the choice is now a selected big button.
+    expect(screen.queryByRole('button', { name: /More funds|Fewer funds/ })).toBeNull()
+    expect(screen.getByRole('button', { pressed: true }).textContent).toMatch(/Eating out/)
+
+    fireEvent.click(screen.getByRole('button', { name: /Approve/ }))
+    await waitFor(() => expect(api.inbox.approve).toHaveBeenCalledWith(11, 2, false))
+  })
+
   it('renders the first pending item against a stub adapter', async () => {
     renderApp(routes(), { route: '/inbox' })
 
     expect(await screen.findByText('Trader Joes')).toBeTruthy()
     expect(screen.getByText('1 / 2')).toBeTruthy()
-    // The suggested fund is named, and every fund is offered as an override.
+    // The suggested fund is named and offered as a big button; every other
+    // fund is one tap away behind "More funds".
     expect(screen.getAllByText('Groceries').length).toBe(2)
+    expect(screen.queryByText('Eating out')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'More funds (1)' }))
     expect(screen.getByText('Eating out')).toBeTruthy()
   })
 
@@ -60,8 +81,12 @@ describe('Inbox', () => {
     // Two readers of `/inbox` — the nav badge and this view — one round trip,
     // because both spell the key the same way.
     expect(adapter.requested.filter(k => k === keys.inbox()).length).toBe(1)
-    const own = adapter.requested.filter(k => !SHELL_KEYS.includes(k))
-    expect([...new Set(own)].sort()).toEqual([keys.autosortStatus(), keys.funds()].sort())
+    await waitFor(() => {
+      const own = adapter.requested.filter(k => !SHELL_KEYS.includes(k))
+      expect([...new Set(own)].sort()).toEqual(
+        [keys.autosortStatus(), keys.funds(), keys.fundPicks('Trader Joes')].sort(),
+      )
+    })
   })
 
   it('drops the nav badge when an item is approved, with no dashboard mounted', async () => {

@@ -16,6 +16,7 @@ function routes(overrides = {}) {
   return {
     ...shellRoutes(),
     [keys.funds()]: FUNDS,
+    [keys.fundPicks('')]: { fund_ids: [], source: 'usage' },
     ...overrides,
   }
 }
@@ -28,8 +29,10 @@ describe('QuickAdd', () => {
 
     expect(await screen.findByText('Groceries')).toBeTruthy()
     expect(screen.getByText('Eating out')).toBeTruthy()
-    const own = adapter.requested.filter(k => !SHELL_KEYS.includes(k))
-    expect([...new Set(own)]).toEqual([keys.funds()])
+    await waitFor(() => {
+      const own = adapter.requested.filter(k => !SHELL_KEYS.includes(k))
+      expect([...new Set(own)].sort()).toEqual([keys.fundPicks(''), keys.funds()].sort())
+    })
   })
 
   it('dates the transaction today while the current month is selected', async () => {
